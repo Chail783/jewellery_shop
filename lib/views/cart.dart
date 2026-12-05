@@ -4,6 +4,7 @@ import 'package:flutter_application_2/models/cart_item.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Cart extends StatelessWidget {
   const Cart({super.key});
@@ -71,13 +72,16 @@ class Cart extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () async {
                       try {
+                        final prefs = await SharedPreferences.getInstance();
+                        final username =
+                            prefs.getString("saved_username") ?? "guest";
                         final response = await http.post(
                           Uri.parse(
                             "http://localhost/jewelleryshop/place_order.php",
                           ),
                           headers: {"Content-Type": "application/json"},
                           body: jsonEncode({
-                            "userid": "test@example.com",
+                            "userid": username,
                             "totalprice": total,
                             "items": items
                                 .map(
