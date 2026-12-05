@@ -5,17 +5,14 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_application_2/controllers/cart_store.dart';
 
 class Cart extends StatelessWidget {
   const Cart({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final List<CartItem> items = [
-      CartItem(productid: 2, name: "Gold Necklace", price: 4500, quantity: 1),
-      CartItem(productid: 3, name: "Silver Ring", price: 1800, quantity: 2),
-      CartItem(productid: 4, name: "Pearl Earrings", price: 2500, quantity: 1),
-    ];
+    final List<CartItem> items = CartStore.items;
 
     double total = 0;
     for (final item in items) {

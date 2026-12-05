@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_application_2/controllers/cart_store.dart';
 
 class Jewellery extends StatefulWidget {
   const Jewellery({super.key});
@@ -95,6 +96,21 @@ class _JewelleryState extends State<Jewellery> {
                             ],
                           ),
                         ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_shopping_cart),
+                        onPressed: () {
+                          CartStore.add(
+                            int.parse(item["productid"].toString()),
+                            item["name"].toString(),
+                            double.parse(item["price"].toString()),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("${item["name"]} added to cart"),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
