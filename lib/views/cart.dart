@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_2/models/cart_item.dart';
 
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
 class Cart extends StatelessWidget {
   const Cart({super.key});
 
   @override
   Widget build(BuildContext context) {
     final List<CartItem> items = [
-      CartItem(name: "Gold Necklace", price: 4500, quantity: 1),
-      CartItem(name: "Silver Ring", price: 1800, quantity: 2),
-      CartItem(name: "Pearl Earrings", price: 2500, quantity: 1),
+      CartItem(productid: 2, name: "Gold Necklace", price: 4500, quantity: 1),
+      CartItem(productid: 3, name: "Silver Ring", price: 1800, quantity: 2),
+      CartItem(productid: 4, name: "Pearl Earrings", price: 2500, quantity: 1),
     ];
 
     double total = 0;
@@ -65,7 +69,39 @@ class Cart extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () async {
+                      try {
+                        final response = await http.post(
+                          Uri.parse(
+                            "http://localhost/jewelleryshop/place_order.php",
+                          ),
+                          headers: {"Content-Type": "application/json"},
+                          body: jsonEncode({
+                            "userid": "test@example.com",
+                            "totalprice": total,
+                            "items": items
+                                .map(
+                                  (i) => {
+                                    "productid": i.productid,
+                                    "quantity": i.quantity,
+                                    "price": i.price,
+                                  },
+                                )
+                                .toList(),
+                          }),
+                        );
+                        final data = jsonDecode(response.body);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(data["message"])),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Cannot reach the server"),
+                          ),
+                        );
+                      }
+                    },
                     child: const Text("Checkout"),
                   ),
                 ),
