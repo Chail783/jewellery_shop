@@ -1,0 +1,106 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+class Jewellery extends StatefulWidget {
+  const Jewellery({super.key});
+
+  @override
+  State<Jewellery> createState() => _JewelleryState();
+}
+
+class _JewelleryState extends State<Jewellery> {
+  List products = [];
+  bool loading = true;
+  String error = "";
+
+  @override
+  void initState() {
+    super.initState();
+    fetchProducts();
+  }
+
+  Future<void> fetchProducts() async {
+    try {
+      final response = await http.get(
+        Uri.parse("http://localhost/jewelleryshop/fetchjewellery.php"),
+      );
+      final data = jsonDecode(response.body);
+
+      if (data["success"] == 1) {
+        setState(() {
+          products = data["data"];
+          loading = false;
+        });
+      } else {
+        setState(() {
+          error = "Could not load products";
+          loading = false;
+        });
+      }
+    } catch (e) {
+      print("FETCH ERROR: $e");
+      setState(() {
+        error = "Could not reach the server";
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Jewellery")),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error.isNotEmpty
+          ? Center(child: Text(error))
+          : ListView.builder(
+              itemCount: products.length,
+              itemBuilder: (context, index) {
+                final item = products[index];
+                return Card(
+                  margin: const EdgeInsets.all(8),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset(
+                          item["image"],
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          errorBuilder: (c, e, s) =>
+                              const Icon(Icons.diamond, size: 48),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item["name"],
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(item["category"]),
+                              Text(item["description"]),
+                              const SizedBox(height: 4),
+                              Text("KES ${item["price"]}"),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
