@@ -7,9 +7,14 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_application_2/controllers/cart_store.dart';
 
-class Cart extends StatelessWidget {
+class Cart extends StatefulWidget {
   const Cart({super.key});
 
+  @override
+  State<Cart> createState() => _CartState();
+}
+
+class _CartState extends State<Cart> {
   @override
   Widget build(BuildContext context) {
     final List<CartItem> items = CartStore.items;
@@ -92,6 +97,11 @@ class Cart extends StatelessWidget {
                           }),
                         );
                         final data = jsonDecode(response.body);
+                        if (data["code"] == 1) {
+                          setState(() {
+                            CartStore.clear();
+                          });
+                        }
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(data["message"])),
                         );
