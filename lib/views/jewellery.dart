@@ -52,7 +52,12 @@ class _JewelleryState extends State<Jewellery> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Jewellery")),
+      backgroundColor: const Color(0xFFFFE4EE),
+      appBar: AppBar(
+        title: const Text("Jewellery"),
+        backgroundColor: Colors.pink,
+        foregroundColor: Colors.white,
+      ),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : error.isNotEmpty
