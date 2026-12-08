@@ -47,7 +47,7 @@ class _OrdersState extends State<Orders> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: const Color(0xFFFFF5F8),
       appBar: AppBar(title: const Text("My Orders")),
       body: loading
           ? const Center(child: CircularProgressIndicator())
